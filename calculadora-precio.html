@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculadora Comercial</title>
+
+<style>
+
+    :root{
+    --fondo:#f4f7fb;
+    --tarjeta:#ffffff;
+    --texto:#222;
+    --primario:#1e3a8a;
+    --verde:#15803d;
+    --borde:#dcdcdc;
+    }
+
+    body.dark{
+    --fondo:#111827;
+    --tarjeta:#1f2937;
+    --texto:#f3f4f6;
+    --primario:#60a5fa;
+    --verde:#4ade80;
+    --borde:#374151;
+    }
+
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    }
+
+    body{
+    font-family:Arial, sans-serif;
+    background:var(--fondo);
+    color:var(--texto);
+    padding:15px;
+    transition:.3s;
+    }
+
+    .container{
+        max-width:900px;
+        margin:auto;
+        display: flex;
+        gap: 16px;
+    }
+
+    .box {
+        flex: 1; /* Ambos ocupan el mismo ancho */
+    }
+    .card{
+        background:var(--tarjeta);
+        padding:12px;
+        border-radius:15px;
+        margin-bottom:15px;
+        border:1px solid var(--borde);
+    }
+
+    h1{
+    text-align:center;
+    margin-bottom:15px;
+    color:var(--primario);
+    }
+
+    h2{
+        margin-bottom:10px;
+        color:var(--primario);
+    }
+
+    label{
+    display:block;
+    margin-top:12px;
+    font-weight:bold;
+    }
+
+    input{
+        width:100%;
+        padding:12px;
+        margin-top:5px;
+        border-radius:8px;
+        border:1px solid var(--borde);
+        background:var(--tarjeta);
+        color:var(--texto);
+        font-size:16px;
+    }
+
+    button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:var(--primario);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+    }
+
+    table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    }
+
+    th{
+    background:var(--primario);
+    color:white;
+    }
+
+    td,th{
+    padding:10px;
+    border:1px solid var(--borde);
+    text-align:center;
+    }
+
+    .valor{
+        font-size:28px;
+        font-weight:bold;
+        text-align:center;
+        color:var(--verde);
+        margin-top:10px;
+    }
+
+    .nota{
+    margin-top:20px;
+    padding:15px;
+    background:rgba(0,0,0,.05);
+    border-radius:10px;
+    line-height:1.7;
+    }
+
+    .footer{
+    font-size:14px;
+    line-height:1.8;
+    }
+
+    @media(max-width:600px){
+        .valor{
+            font-size:22px;
+        }
+
+        td,th{
+        font-size:16px;
+        padding:8px;
+        }
+
+    }
+
+</style>
+</head>
+
+<body>
+
+<div id="azbody">
+    <div class="container"> 
+        <h1 class="">💰 Calculadora </h1> 
+        <div>
+            <button onclick="toggleDarkMode()">🌙</button>
+        </div>        
+    </div>
+
+    <div class="card ">
+        <div class="container">
+            <div>
+                <h2>Costos ($)</h2> 
+            </div>
+            <div class="  container">     
+                <p>ITBMS(7%)</p>
+                <input type="checkbox" id="calc-itbms" name="itbms"  value="yes" checked>
+            </div>
+        </div>
+        <div class="container">
+            <label>Producto<input type="number" id="producto" value="7.00" step="0.10"></label>
+            <label>Entrega<input type="number" id="entrega" value="2.00" step="0.10"></label>
+            <label>Operativos<input type="number" id="gastos" value="0.50" step="0.10"></label>
+        </div>
+
+        <div class="container">
+            <div class="container">
+                <p>ITBMS(7%)</p>
+                <div class="valor" id="itbms"></div>            
+            </div>    
+            <div class="container">
+                <p>Total</p>
+                <div class="valor" id="costoReal"></div>           
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Precios sugeridos</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Margen</th>
+                    <th>Precio Venta</th>
+                    <th>Ganancia</th>
+                </tr>
+            </thead>
+            <tbody id="tablaMargenes">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Proyección de Utilidades</h2>
+        <div class="container">
+            <label>Und por día<input type="number" id="ventasDia" value="1"></label>
+            <label>Días / mes <input type="number" id="diasMes" value="15"></label>           
+        </div>
+
+        <p style="margin-top:15px">Utilidad estimada usando margen del 50%</p>
+        <div class="card container">
+            <div class=""> 
+                <p>Unitaria</p>
+                <div class="valor" id="utilidadUnidad"></div>  
+            </div>
+            <div class=""> 
+                <p>Mensual</p>
+                <div class="valor" id="utilidadMensual"></div>
+            </div>
+            <div class=""> 
+                <p>Anual</p>
+                <div class="valor" id="utilidadAnual"></div> 
+            </div>           
+        </div>
+    </div>
+
+    <div class="card footer">
+        <h2>Interpretación de los márgenes</h2>
+
+        <div class="nota">
+            <b>30%</b> → Productos de alta competencia donde el precio suele ser el factor principal de compra.<br><br>
+            <b>40%</b> → Margen conservador adecuado para mantener competitividad sin sacrificar demasiado beneficio.<br><br>
+            <b>50%</b> → Referencia habitual para pequeños negocios y emprendedores que además prestan servicio al cliente.<br><br>
+            <b>60%</b> → Recomendable cuando se incorpora valor agregado como entrega a domicilio, asesoría o atención personalizada.<br><br>
+            <b>70%</b> → Adecuado para productos especializados, de nicho o con poca competencia directa.<br><br>
+            <b>Importante:</b> Si realizas entregas, inviertes tiempo en coordinar pedidos y asumes riesgo de inventario, normalmente los márgenes más saludables suelen encontrarse entre 50% y 70%.
+        </div>
+    </div>
+</div>
+
+<script id="azcode">
+
+    function toggleDarkMode(){
+        document.body.classList.toggle('dark');
+    }
+
+    function calcular(){
+        let producto =  parseFloat(document.getElementById("producto").value) || 0;
+        let entrega =  parseFloat(document.getElementById("entrega").value) || 0;
+        let gastos =  parseFloat(document.getElementById("gastos").value) || 0;
+        let ventasDia =  parseFloat(document.getElementById("ventasDia").value) || 0;
+        let diasMes =  parseFloat(document.getElementById("diasMes").value) || 0;    
+        let itbms =  document.getElementById("calc-itbms").checked ? producto * 0.07 : 0;
+        let costoReal =  producto +  itbms +  entrega + gastos;
+
+        document.getElementById("itbms").innerHTML = "$" + itbms.toFixed(2);
+        document.getElementById("costoReal").innerHTML =  "$" + costoReal.toFixed(2);
+
+        const margenes = [30,40,50,60,70,75];
+        let html = "";
+        let utilidad50 = 0;
+
+        margenes.forEach(function(margen){
+            let precioVenta = costoReal / (1 - margen/100);
+            let ganancia =  precioVenta - costoReal;
+            if(margen === 50){
+                utilidad50 = ganancia;
+            }
+            html += `
+                <tr>
+                    <td>${margen}%</td>
+                    <td style="color:orange;font-weight:bold;">$${precioVenta.toFixed(2)}</td>
+                    <td style="color:green;font-weight:bold;">$${ganancia.toFixed(2)}   </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("tablaMargenes").innerHTML =  html;
+
+        let utilidadMensual = utilidad50 * ventasDia *  diasMes;
+        let utilidadAnual =   utilidadMensual *  12;
+
+        document.getElementById("utilidadUnidad").innerHTML =  "$" + utilidad50.toFixed(2);
+        document.getElementById("utilidadMensual").innerHTML = "$" + utilidadMensual.toFixed(2);
+        document.getElementById("utilidadAnual").innerHTML =   "$" + utilidadAnual.toFixed(2);
+    }
+
+    document.querySelectorAll("input").forEach(input => {
+                                    input.addEventListener("input",calcular);
+                                });
+    calcular();
+
+</script>
+</body>
+</html>
