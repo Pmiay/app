@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centro de Despacho y Confirmación WhatsApp</title>
+  <style>
+    :root {
+      --primary: #128c7e;
+      --primary-dark: #075e54;
+      --accent: #25d366;
+      --accent-hover: #1ebe57;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --selected-bg: #e7f8ef;
+      --note-bg: #fffbeb;
+      --note-border: #f59e0b;
+      --danger: #dc2626;
+      --blue: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 22px 26px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(7, 94, 84, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 1.4rem; margin-bottom: 2px; }
+    header p { font-size: 0.9rem; opacity: 0.92; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary-dark);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .badge-count {
+      background: var(--accent);
+      color: #052e16;
+      font-size: 0.78rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .option-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: #fafafa;
+    }
+
+    .option-card:hover { border-color: var(--primary); background: #fff; }
+    .option-card.active {
+      border-color: var(--accent);
+      background: var(--selected-bg);
+      box-shadow: 0 3px 8px rgba(37, 211, 102, 0.14);
+    }
+
+    .option-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .option-title { font-weight: 700; font-size: 0.93rem; color: var(--primary-dark); }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #065f46;
+      white-space: nowrap;
+    }
+
+    .badge-track { background: #dbeafe; color: #1e40af; }
+
+    .option-preview {
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-group { margin-bottom: 10px; }
+    .field-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 230px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .shipping-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .shipping-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .shipping-header span {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary-dark);
+    }
+
+    .shipping-result {
+      background: #ffffff;
+      border: 1px dashed var(--primary);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+
+    .btn-whatsapp {
+      background-color: var(--accent);
+      color: #052e16;
+      flex: 2;
+      min-width: 190px;
+      box-shadow: 0 3px 10px rgba(37, 211, 102, 0.25);
+    }
+    .btn-whatsapp:hover { background-color: var(--accent-hover); transform: translateY(-1px); }
+
+    .btn-save {
+      background-color: var(--primary-dark);
+      color: white;
+      flex: 1.3;
+      min-width: 160px;
+    }
+    .btn-save:hover { background-color: var(--primary); }
+
+    .btn-secondary {
+      background-color: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 1;
+    }
+    .btn-secondary:hover { background-color: #e5e7eb; }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 7px; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+
+    .notes-section {
+      background-color: var(--note-bg);
+      border: 1.5px solid var(--note-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 8px;
+    }
+
+    .notes-section h2 {
+      font-size: 1rem;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .notes-grid { grid-template-columns: 1fr; }
+    }
+
+    .note-item {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid #fde68a;
+    }
+
+    .note-item h3 { font-size: 0.9rem; color: #78350f; margin-bottom: 4px; }
+    .note-item p { font-size: 0.83rem; color: #451a03; }
+
+    /* Tabla de pedidos */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--primary-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .st-pendiente { background: #fef3c7; color: #92400e; }
+    .st-confirmado { background: #dbeafe; color: #1e40af; }
+    .st-ruta { background: #e0e7ff; color: #3730a3; }
+    .st-entregado { background: #d1fae5; color: #065f46; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📦 Centro de Despacho y Confirmación WhatsApp</h1>
+        <p>Cierra entregas con ubicación y horario, calcula excedentes de zona, envía seguimiento y registra pedidos.</p>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('mensajes', this)">💬 Mensajes y Envío</button>
+      <button class="tab-btn" onclick="switchTab('pedidos', this)">📋 Registro Rápido de Pedidos <span class="badge-count" id="order-count">0</span></button>
+    </div>
+
+    <!-- PANEL 1: MENSAJES, CALCULADORA Y SEGUIMIENTO -->
+    <div id="panel-mensajes" class="tab-panel active">
+      <div class="grid-main">
+        <!-- Columna Izquierda: Plantillas y Calculadora -->
+        <div>
+          <div class="card">
+            <div class="section-title">1. Elige una plantilla</div>
+
+            <div class="option-card active" data-index="0" onclick="selectTemplate(0)">
+              <div class="option-header">
+                <span class="option-title">Opción 1: Directa y enfocada en el beneficio</span>
+                <span class="badge">Recomendada</span>
+              </div>
+              <div class="option-preview">Enfocada en reservar el pedido y ahorrarle tiempo al cliente pidiendo pin y bloque horario.</div>
+            </div>
+
+            <div class="option-card" data-index="1" onclick="selectTemplate(1)">
+              <div class="option-header">
+                <span class="option-title">Opción 2: Cero fricción (Clientes indecisos)</span>
+                <span class="badge">Flexible</span>
+              </div>
+              <div class="option-preview">Da opción de ubicación actual o punto de referencia claro con ventana de 2 horas.</div>
+            </div>
+
+            <div class="option-card" data-index="2" onclick="selectTemplate(2)">
+              <div class="option-header">
+                <span class="option-title">Opción 3: Corta y rápida</span>
+                <span class="badge">Ágil</span>
+              </div>
+              <div class="option-preview">Ideal para cierres velozmente por chat con nota de agendamiento en firme.</div>
+            </div>
+
+            <div class="option-card" data-index="3" onclick="selectTemplate(3)">
+              <div class="option-header">
+                <span class="option-title">🚚 Seguimiento: Repartidor en camino</span>
+                <span class="badge badge-track">Post-confirmación</span>
+              </div>
+              <div class="option-preview">Avisa al cliente que su pedido salió a ruta, tiempo estimado y monto a cancelar.</div>
+            </div>
+          </div>
+
+          <!-- Calculadora de Excedente de Cobertura -->
+          <div class="card">
+            <div class="section-title">2. Cálculo de envío fuera de zona incluida</div>
+            <div class="shipping-box">
+              <div class="shipping-header">
+                <span>📍 Cobertura base incluida en precio</span>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="base-km">Km incluidos gratis:</label>
+                  <input type="number" id="base-km" value="5" min="0" step="0.5" oninput="calculateShipping()" />
+                </div>
+                <div class="field-group">
+                  <label for="rate-km">Tarifa por km extra ($):</label>
+                  <input type="number" id="rate-km" value="0.75" min="0" step="0.05" oninput="calculateShipping()" />
+                </div>
+                <div class="field-group">
+                  <label for="total-km">Distancia real al punto (km):</label>
+                  <input type="number" id="total-km" placeholder="Ej: 8.5" min="0" step="0.1" oninput="calculateShipping()" />
+                </div>
+                <div class="field-group">
+                  <label for="fixed-extra">Recargo fijo zona especial ($):</label>
+                  <input type="number" id="fixed-extra" value="0" min="0" step="0.5" oninput="calculateShipping()" />
+                </div>
+              </div>
+              <div class="shipping-result">
+                <div id="shipping-summary"><strong>Envío:</strong> Incluido ($0.00 extra)</div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="insertShippingNote()">➕ Agregar al mensaje</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Datos rápidos y Editor -->
+        <div class="card">
+          <div class="section-title">3. Personaliza y envía por WhatsApp</div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="client-name">Nombre del cliente (opcional):</label>
+              <input type="text" id="client-name" placeholder="Ej: Carlos Pérez" oninput="updateEditorFromInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="product-input">Producto y cantidad:</label>
+              <input type="text" id="product-input" placeholder="Ej: 2 Cajas organizadoras" oninput="updateEditorFromInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="window-input">Ventana horaria / ETA:</label>
+              <input type="text" id="window-input" placeholder="Ej: 2:00 pm a 4:00 pm" oninput="updateEditorFromInputs()" />
+            </div>
+            <div class="field-group">
+              <label for="total-amount">Monto total a cobrar (opcional):</label>
+              <input type="text" id="total-amount" placeholder="Ej: $25.00" oninput="updateEditorFromInputs()" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="message-editor">Mensaje final (puedes editar libremente antes de enviar):</label>
+            <textarea id="message-editor" placeholder="El mensaje aparecerá aquí..."></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-whatsapp" onclick="sendWhatsApp()">
+              📲 Enviar por WhatsApp
+            </button>
+            <button type="button" class="btn btn-save" onclick="saveCurrentToOrders()">
+              💾 Guardar en Pedidos
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="copyText()">
+              📋 Copiar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas estratégicas -->
+      <section class="notes-section">
+        <h2>💡 3 Claves para eliminar la resistencia del cliente</h2>
+        <div class="notes-grid">
+          <div class="note-item">
+            <h3>1. Pide el "Pin" en vez de dirección escrita</h3>
+            <p>Escribir calles y referencias da pereza y genera errores; enviar el pin de WhatsApp toma 2 segundos y elimina fricción.</p>
+          </div>
+          <div class="note-item">
+            <h3>2. Da un ejemplo de horario cerrado</h3>
+            <p>Si preguntas "¿a qué hora puedes?", dirán "en la tarde". Si das un ejemplo (<em>"de 2:00 a 4:00"</em>), el cliente imita ese formato.</p>
+          </div>
+          <div class="note-item">
+            <h3>3. Usa "Agendar" o "Reservar"</h3>
+            <p>Si el cliente siente que sin ubicación y horario su producto <strong>no está apartado</strong>, enviará los datos de inmediato.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 2: REGISTRO RÁPIDO DE PEDIDOS DEL DÍA -->
+    <div id="panel-pedidos" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span>📋 Registro rápido de pedidos del día</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="exportOrdersCSV()">⬇️ Exportar CSV</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllOrders()">🗑️ Limpiar lista</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border); margin-bottom:14px;">
+          <input type="text" id="ord-client" placeholder="Cliente *" />
+          <input type="text" id="ord-product" placeholder="Producto y cant. *" />
+          <input type="text" id="ord-window" placeholder="Ventana horaria" />
+          <input type="text" id="ord-zone" placeholder="Zona / Pin recibido" />
+          <input type="text" id="ord-total" placeholder="Total ($)" />
+          <button class="btn btn-save btn-sm" style="height:39px;" onclick="addOrderManual()">➕ Agregar pedido</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Producto</th>
+                <th>Ventana Horaria</th>
+                <th>Punto / Zona</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones rápidas</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">No hay pedidos registrados hoy. Puedes agregar uno arriba o guardar desde el editor de mensajes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Acción completada</div>
+
+  <script>
+    const templates = [
+      `¡Excelente elección{SALUDO}! Para dejar tu pedido{PRODUCTO} reservado y asegurar que el repartidor llegue directo sin hacerte perder tiempo, solo confírmame estos dos datos:
+
+1. *Ubicación exacta:* Envíame el pin de Google Maps/WhatsApp (así evitamos vueltas innecesarias y tu pedido llega más rápido).
+2. *Horario disponible:* ¿En qué bloque de tiempo habrá alguien para recibirlo? ({EJEMPLO_HORARIO}).{EXTRA_ENVIO}{TOTAL_LINEA}
+
+Con esto te agendo en la ruta de entrega y te aviso cuando vaya en camino.`,
+
+      `¡Listo{SALUDO}! Ya tengo anotado tu pedido{PRODUCTO}.
+
+Para programarlo en la ruta de entrega y garantizarte que no haya retrasos ni intentos fallidos, ayúdame con:
+
+* *Punto exacto de entrega:* Puede ser tu ubicación actual por WhatsApp o un punto de referencia claro donde te quede más cómodo recibir.
+* *Ventana de horario:* Dime un rango de al menos 2 horas en el que tengas disponibilidad para salir a recibir ({EJEMPLO_HORARIO}).{EXTRA_ENVIO}{TOTAL_LINEA}
+
+En cuanto me confirmes esto, te dejo agendado en firme.`,
+
+      `¡Perfecto{SALUDO}! Para confirmar tu pedido{PRODUCTO} y asignarte repartidor, compárteme por favor:
+
+📍 *Pin de ubicación exacta* (para ir directo al punto).
+⏰ *Rango de horario disponible* para recibir hoy/mañana ({EJEMPLO_HORARIO}).{EXTRA_ENVIO}{TOTAL_LINEA}
+
+_Nota: Agendamos las rutas únicamente con estos dos datos para asegurar que recibas a tiempo y sin contratiempos._`,
+
+      `🚚 *¡Tu pedido va en camino{SALUDO}!*
+
+Nuestro repartidor ya salió hacia el punto acordado con tu pedido{PRODUCTO}.
+⏰ *Llegada estimada:* {VENTANA_SOLA}{TOTAL_LINEA}
+
+Por favor mantente atento al teléfono para recibirlo rápido y sin contratiempos. ¡Gracias por tu compra!`
+    ];
+
+    let currentIndex = 0;
+    let currentExtraShipping = 0;
+    let currentExtraDetail = "";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + tabName).classList.add("active");
+    }
+
+    function selectTemplate(index) {
+      currentIndex = index;
+      document.querySelectorAll(".option-card").forEach((card, i) => {
+        card.classList.toggle("active", i === index);
+      });
+      updateEditorFromInputs();
+    }
+
+    function calculateShipping() {
+      const baseKm = parseFloat(document.getElementById("base-km").value) || 0;
+      const rateKm = parseFloat(document.getElementById("rate-km").value) || 0;
+      const totalKm = parseFloat(document.getElementById("total-km").value);
+      const fixedExtra = parseFloat(document.getElementById("fixed-extra").value) || 0;
+
+      let extraKm = 0;
+      if (!isNaN(totalKm) && totalKm > baseKm) {
+        extraKm = totalKm - baseKm;
+      }
+
+      const extraCost = (extraKm * rateKm) + fixedExtra;
+      currentExtraShipping = extraCost;
+
+      const summaryEl = document.getElementById("shipping-summary");
+      if (extraCost <= 0) {
+        currentExtraDetail = "";
+        summaryEl.innerHTML = `<strong>Envío:</strong> Dentro de cobertura ($0.00 extra)`;
+      } else {
+        const kmText = extraKm > 0 ? `${extraKm.toFixed(1)} km fuera de zona` : `zona extendida`;
+        currentExtraDetail = `
+🚚 *Nota de envío:* Tu punto excede nuestra zona incluida (${kmText}), por lo que aplica un excedente de *$${extraCost.toFixed(2)}*.`;
+        summaryEl.innerHTML = `<strong>Excedente (${kmText}):</strong> <span style="color:#b45309;font-weight:700;">+$${extraCost.toFixed(2)}</span>`;
+      }
+    }
+
+    function insertShippingNote() {
+      calculateShipping();
+      const editor = document.getElementById("message-editor");
+      if (currentExtraShipping <= 0) {
+        const freeNote = "🚚 *Envío:* Tu punto está dentro de nuestra zona de cobertura sin costo adicional.";
+        if (!editor.value.includes("zona de cobertura")) {
+          editor.value += freeNote;
+        }
+        showToast("Nota de envío incluido agregada");
+      } else {
+        updateEditorFromInputs();
+        showToast("Excedente de envío incluido en el mensaje");
+      }
+    }
+
+    function updateEditorFromInputs() {
+      const client = document.getElementById("client-name").value.trim();
+      const product = document.getElementById("product-input").value.trim();
+      const windowVal = document.getElementById("window-input").value.trim();
+      const totalVal = document.getElementById("total-amount").value.trim();
+
+      const saludo = client ? ` ${client}` : "";
+      const prodText = product ? ` de *${product}*` : "";
+      const ejemploHorario = windowVal ? `ej. *${windowVal}*` : `ej. *Mañana de 9:00 a 12:00* o *Tarde de 2:00 a 5:00*`;
+      const ventanaSola = windowVal ? `*${windowVal}*` : `*en los próximos minutos*`;
+      const totalLinea = totalVal ? `💵 *Total a cancelar:* ${totalVal}` : "";
+
+      let text = templates[currentIndex]
+        .replace("{SALUDO}", saludo)
+        .replace("{PRODUCTO}", prodText)
+        .replace("{EJEMPLO_HORARIO}", ejemploHorario)
+        .replace("{VENTANA_SOLA}", ventanaSola)
+        .replace("{EXTRA_ENVIO}", currentExtraDetail)
+        .replace("{TOTAL_LINEA}", totalLinea);
+
+      document.getElementById("message-editor").value = text;
+    }
+
+    function sendWhatsApp() {
+      const message = document.getElementById("message-editor").value.trim();
+      if (!message) {
+        alert("El campo de mensaje está vacío.");
+        return;
+      }
+      const url = "https://api.whatsapp.com/send?text=" + encodeURIComponent(message);
+      window.open(url, "_blank");
+    }
+
+    function copyText() {
+      const editor = document.getElementById("message-editor");
+      editor.select();
+      editor.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(editor.value).then(() => {
+        showToast("Mensaje copiado al portapapeles");
+      });
+    }
+
+    // --- GESTIÓN DE PEDIDOS (LocalStorage) ---
+    let orders = JSON.parse(localStorage.getItem("dispatch_orders_v1") || "[]");
+
+    function persistOrders() {
+      localStorage.setItem("dispatch_orders_v1", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function saveCurrentToOrders() {
+      const client = document.getElementById("client-name").value.trim() || "Cliente sin nombre";
+      const product = document.getElementById("product-input").value.trim() || "Pedido general";
+      const windowVal = document.getElementById("window-input").value.trim() || "Por confirmar";
+      const totalVal = document.getElementById("total-amount").value.trim() || "-";
+      const zoneVal = currentExtraShipping > 0 ? `Fuera zona (+$${currentExtraShipping.toFixed(2)})` : "Zona incluida";
+
+      orders.unshift({
+        id: Date.now(),
+        client,
+        product,
+        window: windowVal,
+        zone: zoneVal,
+        total: totalVal,
+        status: "Pendiente pin"
+      });
+      persistOrders();
+      showToast("Pedido guardado en el registro del día");
+    }
+
+    function addOrderManual() {
+      const client = document.getElementById("ord-client").value.trim();
+      const product = document.getElementById("ord-product").value.trim();
+      if (!client || !product) {
+        alert("Ingresa al menos el nombre del cliente y el producto.");
+        return;
+      }
+      orders.unshift({
+        id: Date.now(),
+        client,
+        product,
+        window: document.getElementById("ord-window").value.trim() || "Por definir",
+        zone: document.getElementById("ord-zone").value.trim() || "Pendiente",
+        total: document.getElementById("ord-total").value.trim() || "-",
+        status: "Confirmado"
+      });
+      document.getElementById("ord-client").value = "";
+      document.getElementById("ord-product").value = "";
+      document.getElementById("ord-window").value = "";
+      document.getElementById("ord-zone").value = "";
+      document.getElementById("ord-total").value = "";
+      persistOrders();
+      showToast("Pedido agregado");
+    }
+
+    function cycleStatus(id) {
+      const states = ["Pendiente pin", "Confirmado", "En ruta", "Entregado"];
+      const order = orders.find(o => o.id === id);
+      if (order) {
+        const nextIdx = (states.indexOf(order.status) + 1) % states.length;
+        order.status = states[nextIdx];
+        persistOrders();
+      }
+    }
+
+    function sendTrackingForOrder(id) {
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      document.getElementById("client-name").value = order.client === "Cliente sin nombre" ? "" : order.client;
+      document.getElementById("product-input").value = order.product;
+      document.getElementById("window-input").value = order.window === "Por confirmar" ? "" : order.window;
+      document.getElementById("total-amount").value = order.total === "-" ? "" : order.total;
+      selectTemplate(3);
+      order.status = "En ruta";
+      persistOrders();
+      const msg = document.getElementById("message-editor").value;
+      window.open(("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg)), "_blank");
+    }
+
+    function deleteOrder(id) {
+      orders = orders.filter(o => o.id !== id);
+      persistOrders();
+    }
+
+    function clearAllOrders() {
+      if (orders.length === 0) return;
+      if (confirm("¿Seguro que deseas borrar todos los pedidos registrados de hoy?")) {
+        orders = [];
+        persistOrders();
+      }
+    }
+
+    function exportOrdersCSV() {
+      if (orders.length === 0) {
+        alert("No hay pedidos para exportar.");
+        return;
+      }
+      const headers = ["Cliente", "Producto", "Ventana Horaria", "Punto/Zona", "Total", "Estado"];
+      const rows = orders.map(o => [o.client, o.product, o.window, o.zone, o.total, o.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = "﻿" + [headers.join(","), ...rows].join("");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "pedidos_entregas_" + new Date().toISOString().slice(0,10) + ".csv";
+      link.click();
+    }
+
+    function getStatusClass(status) {
+      if (status === "Confirmado") return "st-confirmado";
+      if (status === "En ruta") return "st-ruta";
+      if (status === "Entregado") return "st-entregado";
+      return "st-pendiente";
+    }
+
+    function renderOrders() {
+      document.getElementById("order-count").textContent = orders.length;
+      const tbody = document.getElementById("orders-tbody");
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">No hay pedidos registrados hoy. Puedes agregar uno arriba o guardar desde el editor de mensajes.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.client}</strong></td>
+          <td>${o.product}</td>
+          <td>${o.window}</td>
+          <td>${o.zone}</td>
+          <td>${o.total}</td>
+          <td><span class="status-pill ${getStatusClass(o.status)}" style="cursor:pointer;" title="Clic para cambiar estado" onclick="cycleStatus(${o.id})">${o.status} ↻</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-whatsapp btn-sm" style="min-width:auto; padding:5px 9px;" title="Enviar aviso en ruta por WhatsApp" onclick="sendTrackingForOrder(${o.id})">🚚 Avisar ruta</button>
+            <button class="btn btn-danger btn-sm" title="Eliminar" onclick="deleteOrder(${o.id})">✕</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // Inicializar
+    selectTemplate(0);
+    renderOrders();
+  </script>
+</body>
+</html>
