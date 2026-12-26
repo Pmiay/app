@@ -127,8 +127,12 @@
                             <p id="txt-total-utilidad" class="text-lg font-bold text-gray-800">$0.00</p>
                         </div>
                         <div class="bg-blue-50 p-1 rounded-xl border border-blue-200">
-                            <p class="text-xs text-blue-700 font-medium">Compras</p>
-                            <p id="txt-total-compras" class="text-lg font-bold text-blue-800">$0.00</p>
+                            <p class="text-xs text-blue-700 font-medium">Inversion | Gasto</p>
+                            <div style="display: flex; gap: 3px;">
+                                <p id="txt-total-compras" class="text-lg font-bold text-blue-800">$0.00</p>
+                                <p id="txt-total-div" class="text-lg font-bold text-blue-800"> | </p>
+                                <p id="txt-total-gastos" class="text-lg font-bold text-blue-600">$0.00</p>
+                            </div>
                         </div>
                     </div>
                       
@@ -282,6 +286,7 @@
                 let limite = 70;
                 let totalVentas = 0;
                 let totalCompras = 0;
+                let totalGastos = 0;
                 let movimientos = [];
                 let movimientosT = [];
                 let fecha = new Date(); 
@@ -360,6 +365,7 @@
                     document.getElementById('txt-total-ventas').innerText = `$${totalVentas.toFixed(0)}`;
                     document.getElementById('txt-total-utilidad').innerText = `$${(totalVentas-totalCompras).toFixed(0)}`;
                     document.getElementById('txt-total-compras').innerText = `$${totalCompras.toFixed(0)}`;
+                    document.getElementById('txt-total-gastos').innerText = `$${totalGastos.toFixed(0)}`;
                     //document.getElementById('fechaCalendar').value= (new Date().toISOString().split('T')[0]);
                      //newDate((new Date().toISOString().split('T')[0])); 
                      
@@ -431,7 +437,10 @@ cinta.addEventListener('change', () => {
                     lista.forEach(item => {
                     if (item.tipo === 'venta') {
                         totalVentas += Number(item.monto);
-                    }else{totalCompras += Number(item.monto);}
+                    }else{
+                            totalCompras += item.tipo==='Gastos'?0:Number(item.monto);
+                            totalGastos  += item.tipo!=='Gastos'?0:Number(item.monto);
+                        }
                     });                    
                 }
 
