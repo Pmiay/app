@@ -433,7 +433,7 @@ cinta.addEventListener('change', () => {
     actualizarInterfaz();
 });
                 function totales(lista){   
-                    totalVentas = totalCompras = 0;
+                    totalVentas = totalCompras = totalGastos = 0;
                     lista.forEach(item => {
                     if (item.tipo === 'venta') {
                         totalVentas += Number(item.monto);
