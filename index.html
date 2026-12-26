@@ -438,8 +438,8 @@ cinta.addEventListener('change', () => {
                     if (item.tipo === 'venta') {
                         totalVentas += Number(item.monto);
                     }else{
-                            totalCompras += item.tipo==='Gastos'?0:Number(item.monto);
-                            totalGastos  += item.tipo!=='Gastos'?0:Number(item.monto);
+                            totalCompras += item.tipo==='gasto'?0:Number(item.monto);
+                            totalGastos  += item.tipo!=='gasto'?0:Number(item.monto);
                         }
                     });                    
                 }
