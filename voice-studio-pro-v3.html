@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice123 Studio Pro v3 — Cotizador, Historial y Cabina Vocal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; }
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    }
+    header h1 { font-size: 1.4rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+    header span { font-size: 0.85rem; color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    input, select, textarea {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 8px; font-size: 0.92rem; outline: none; width: 100%;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; background: rgba(56, 189, 248, 0.08);
+      padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.25);
+      cursor: pointer; font-size: 0.85rem; color: var(--text);
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: var(--bg); padding: 12px; border-radius: 8px; margin: 14px 0; text-align: center;
+    }
+    .stat-box small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .stat-box strong { font-size: 1.05rem; color: var(--success); }
+
+    .output-area {
+      width: 100%; height: 420px; background: var(--bg); color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+      font-size: 0.9rem; line-height: 1.55; resize: vertical;
+    }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 15px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.88rem; transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-success { background: var(--success); color: #0f172a; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: var(--panel-light); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+    .teleprompter {
+      width: 100%; height: 200px; font-size: 1.1rem; line-height: 1.65;
+      background: #090d16; color: #f1f5f9; padding: 14px; border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .meter-wrap {
+      background: var(--bg); height: 14px; border-radius: 7px; overflow: hidden;
+      border: 1px solid var(--border); margin: 10px 0;
+    }
+    .meter-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      transition: width 0.05s linear;
+    }
+    canvas#waveform {
+      width: 100%; height: 120px; background: #090d16; border-radius: 8px;
+      border: 1px solid var(--border); display: block; margin-top: 12px;
+    }
+    .trim-controls {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+      background: var(--bg); padding: 12px; border-radius: 8px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 600;
+    }
+    .tip-box {
+      margin-top: 14px; padding: 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--warning); font-size: 0.84rem; color: #fde68a;
+    }
+    .alert-box {
+      margin-top: 12px; padding: 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14);
+      border-left: 4px solid var(--danger); font-size: 0.85rem; color: #fecaca;
+    }
+    audio { width: 100%; margin-top: 12px; height: 38px; border-radius: 8px; }
+
+    /* Tabla de Historial */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.5); }
+    .status-pill {
+      padding: 3px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600;
+    }
+    .st-sent { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .st-won { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+    .st-lost { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Voice123 Studio Pro v3</h1>
+        <span>Cotizador Bilingüe, Historial de Propuestas y Cabina Vocal con Compresor</span>
+      </div>
+      <div class="badge" id="status-badge">Datos guardados localmente</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnProposal" onclick="switchTab('proposal')">1. Generador de Propuesta</button>
+      <button class="tab-btn" id="tabBtnHistory" onclick="switchTab('history')">2. Historial (<span id="histCount">0</span>)</button>
+      <button class="tab-btn" id="tabBtnStudio" onclick="switchTab('studio')">3. Estudio y Compresor Vocal</button>
+    </div>
+
+    <!-- TAB 1: GENERADOR DE PROPUESTAS -->
+    <div id="tab-proposal" class="grid-2">
+      <div class="card">
+        <h2>Parámetros del Proyecto</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="lang">Idioma de la propuesta</label>
+            <select id="lang" onchange="onInputChange(true)">
+              <option value="es">Español</option>
+              <option value="en">Inglés (English - Voice123)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="talentName">Tu Nombre / Marca Vocal</label>
+            <input type="text" id="talentName" value="Tu Nombre" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group">
+            <label for="clientName">Nombre del Cliente / Canal</label>
+            <input type="text" id="clientName" placeholder="Ej. Canal Historia Viva" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group">
+            <label for="projectName">Nombre del Proyecto</label>
+            <input type="text" id="projectName" placeholder="Ej. Documental Mensual" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group">
+            <label for="projectType">Tipo de Proyecto (Guía de Tarifas)</label>
+            <select id="projectType" onchange="recalculateRates()">
+              <option value="youtube">YouTube / Documental / Audiolibro</option>
+              <option value="elearning">E-learning / Cursos educativos</option>
+              <option value="corporate">Corporativo / Video institucional</option>
+              <option value="commercial">Comercial / Pauta pagada (Ads)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tier">Nivel / Estrategia de Precio</label>
+            <select id="tier" onchange="recalculateRates()">
+              <option value="aggressive">Oferta Agresiva (Construyendo portafolio)</option>
+              <option value="standard">Tarifa Estándar de Mercado</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="wordCount">Cantidad de palabras del guion</label>
+            <input type="number" id="wordCount" value="2400" min="10" step="10" oninput="recalculateRates()" />
+          </div>
+
+          <div class="form-group">
+            <label for="deliveryTime">Plazo de entrega (horas)</label>
+            <input type="text" id="deliveryTime" value="48 y 72" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group">
+            <label for="customPrice">Tarifa Calculada ($ USD) — Editable</label>
+            <input type="number" id="customPrice" value="150" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group">
+            <label for="revisionFee">Cargo extra por cambios en guion ($ USD)</label>
+            <input type="number" id="revisionFee" value="20" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="isRecurring" checked onchange="onInputChange(false)" />
+              <span>Incluir oferta de descuento por proyecto recurrente / mensual</span>
+            </label>
+          </div>
+
+          <div class="form-group" id="discountGroup">
+            <label for="discountPct">Descuento recurrente (%)</label>
+            <input type="number" id="discountPct" value="15" min="5" max="50" oninput="onInputChange(false)" />
+          </div>
+
+          <div class="form-group" id="monthsGroup">
+            <label for="minMonths">Compromiso mínimo (meses/episodios)</label>
+            <input type="number" id="minMonths" value="3" min="2" max="12" oninput="onInputChange(false)" />
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-box">
+            <small>Duración Estimada</small>
+            <strong id="estMinutes">16.0 min</strong>
+          </div>
+          <div class="stat-box">
+            <small>Rango Sugerido</small>
+            <strong id="suggestedRange">$130 - $165</strong>
+          </div>
+          <div class="stat-box">
+            <small>Tarifa Recurrente</small>
+            <strong id="recurringPrice">$128 USD</strong>
+          </div>
+        </div>
+
+        <div class="tip-box" id="dynamicTip">
+          Consejo: Para documentales de YouTube de 2,400 palabras, ofrecer un 15% de descuento a partir del 2.º episodio incentiva al creador a contratarte a largo plazo.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="resetSavedData()">Restaurar valores por defecto</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Propuesta Lista para Copiar y Enviar</h2>
+        <textarea id="proposalOutput" class="output-area" readonly></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="copyProposal()">Copiar Propuesta</button>
+          <button class="btn btn-success" onclick="saveToHistory()">Guardar en Historial</button>
+          <button class="btn btn-secondary" onclick="switchTab('studio')">Ir a Cabina Vocal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HISTORIAL DE PROPUESTAS -->
+    <div id="tab-history" class="hidden">
+      <div class="card">
+        <h2>Historial de Cotizaciones Enviadas</h2>
+        <div class="stats-bar">
+          <div class="stat-box">
+            <small>Total Enviadas</small>
+            <strong id="statTotalSent">0</strong>
+          </div>
+          <div class="stat-box">
+            <small>Proyectos Ganados</small>
+            <strong id="statTotalWon">0</strong>
+          </div>
+          <div class="stat-box">
+            <small>Ingresos Ganados ($ USD)</small>
+            <strong id="statTotalEarned">$0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Proyecto / Cliente</th>
+                <th>Tipo / Palabras</th>
+                <th>Tarifa</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="6" style="text-align:center; color:var(--muted);">Aún no has guardado propuestas en el historial.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ESTUDIO DE AUDICIÓN Y COMPRESOR VOCAL -->
+    <div id="tab-studio" class="grid-2 hidden">
+      <div class="card">
+        <h2>Teleprompter y Guion de Audición</h2>
+        <div id="secureContextWarning" class="alert-box hidden">
+          <strong>Aviso importante de seguridad en Android/Chrome:</strong> Estás abriendo este archivo como archivo local (<code>file://</code>). Por seguridad, Android bloquea el acceso al micrófono en archivos locales <code>file://</code> aunque tengas el permiso activado en Ajustes. Para grabar en tu celular, súbelo gratis a un enlace HTTPS (ej. GitHub Pages, Netlify Drop) o ábrelo mediante un servidor local (<code>http://localhost</code>).
+        </div>
+
+        <div class="form-grid" style="margin-top: 10px; margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="sampleSelect">Cargar muestra de prueba base</label>
+            <select id="sampleSelect" onchange="loadSampleScript()">
+              <option value="doc_es">Documental YouTube (Español - Misterio/Historia)</option>
+              <option value="doc_en">YouTube Documentary (English - Science/History)</option>
+              <option value="corp_es">Corporativo / E-learning (Español)</option>
+              <option value="custom">Texto personalizado del cliente</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="scrollSpeed">Velocidad de desplazamiento automático</label>
+            <select id="scrollSpeed">
+              <option value="0">Manual (Sin auto-scroll)</option>
+              <option value="1">Lento (Documental pausado)</option>
+              <option value="2" selected>Medio (Narración natural)</option>
+              <option value="3">Rápido (Comercial / Dinámico)</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="scriptBox" class="teleprompter" oninput="updateScriptStats()"></textarea>
+
+        <div class="stats-bar">
+          <div class="stat-box">
+            <small>Palabras en muestra</small>
+            <strong id="scriptWords">0</strong>
+          </div>
+          <div class="stat-box">
+            <small>Duración estimada</small>
+            <strong id="scriptDuration">0 seg</strong>
+          </div>
+          <div class="stat-box">
+            <small>Tiempo grabado</small>
+            <strong id="recTimer">00:00</strong>
+          </div>
+        </div>
+
+        <label>Nivel de entrada del micrófono (Mantener en verde/amarilla, evitar rojo)</label>
+        <div class="meter-wrap">
+          <div class="meter-fill" id="levelMeter"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-danger" id="btnRecord" onclick="startRecording()">Grabar Audición</button>
+          <button class="btn btn-secondary" id="btnStop" onclick="stopRecording()" disabled>Detener</button>
+          <button class="btn btn-secondary" onclick="resetScriptScroll()">Inicio del texto</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Procesador Vocal (Compresor, Limpieza y Exportación)</h2>
+        <p style="font-size: 0.85rem; color: var(--muted);">
+          Recorta silencios, aplica filtro de graves, compresión dinámica tipo broadcast y normalización a -1 dB.
+        </p>
+
+        <canvas id="waveform" width="600" height="120"></canvas>
+
+        <div class="trim-controls">
+          <div class="form-group">
+            <label for="trimStart">Recorte Inicio: <span id="trimStartVal">0.00s</span></label>
+            <input type="range" id="trimStart" min="0" max="1" step="0.01" value="0" oninput="updateTrim()" disabled />
+          </div>
+
+          <div class="form-group">
+            <label for="trimEnd">Recorte Final: <span id="trimEndVal">0.00s</span></label>
+            <input type="range" id="trimEnd" min="0" max="1" step="0.01" value="1" oninput="updateTrim()" disabled />
+          </div>
+
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="cleanFilterCheck" checked />
+              <span>Filtro de limpieza (High-Pass 85 Hz contra vibraciones + Noise Gate suave)</span>
+            </label>
+          </div>
+
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="compressorCheck" checked />
+              <span>Compresor Vocal Suave (3:1, nivela frases bajas y controla picos para voz tipo documental)</span>
+            </label>
+          </div>
+
+          <div class="form-group full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="normalizeCheck" checked />
+              <span>Normalizar volumen final a -1.0 dBFS (Estándar Voice123)</span>
+            </label>
+          </div>
+        </div>
+
+        <audio id="audioPlayer" controls></audio>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnPlayTrim" onclick="playTrimmedPreview()" disabled>Escuchar Procesado</button>
+          <button class="btn btn-success" id="btnDownloadWav" onclick="exportAudio('wav')" disabled>Descargar WAV</button>
+          <button class="btn btn-warning" id="btnDownloadMp3" onclick="exportAudio('mp3')" disabled>Descargar MP3</button>
+        </div>
+
+        <div class="tip-box">
+          Tip de Cabina: Si pruebas el estudio en computadora de escritorio o laptop, el navegador permite grabar directamente incluso abriendo el archivo local. En Android/iOS requiere HTTPS por políticas del sistema operativo.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'voice123_studio_pro_v3';
+    const HISTORY_KEY = 'voice123_proposals_history_v1';
+
+    const rateMatrix = {
+      youtube: {
+        aggressive: { per1k: 60, rev: 20, tip: "Para documentales de YouTube, ofrecer un descuento por continuidad mensual te diferencia de otros locutores." },
+        standard: { per1k: 90, rev: 25, tip: "Tarifa estándar para canales monetizados. Aclara siempre que no incluye pauta pagada (Paid Ads)." }
+      },
+      elearning: {
+        aggressive: { per1k: 115, rev: 25, tip: "En E-learning suele haber múltiples módulos. Menciona tu capacidad para mantener el mismo tono en todo el curso." },
+        standard: { per1k: 200, rev: 35, tip: "El E-learning requiere precisión técnica. Indica si entregas el audio dividido por diapositivas o en un solo archivo." }
+      },
+      corporate: {
+        aggressive: { per1k: 160, rev: 35, tip: "Las empresas valoran la rapidez y limpieza del audio. Destaca tu entrega en 48-72 horas." },
+        standard: { per1k: 250, rev: 50, tip: "Cubre uso institucional interno y web orgánica." }
+      },
+      commercial: {
+        aggressive: { per1k: 280, rev: 50, tip: "Aunque des un precio competitivo, delimita siempre el tiempo de licencia (ej. 3 o 6 meses en redes)." },
+        standard: { per1k: 450, rev: 75, tip: "Los anuncios pagados requieren derechos de difusión (Usage Fees)." }
+      }
+    };
+
+    const sampleScripts = {
+      doc_es: "En el corazón del océano Atlántico, a más de cuatro mil metros de profundidad, yace una estructura que desafía todo lo que creíamos saber sobre las civilizaciones antiguas.\n\nDurante décadas, los investigadores pensaron que las corrientes marinas habían esculpido estas formas geométricas por puro azar. Sin embargo, las imágenes de sonar obtenidas en la última expedición revelan ángulos perfectos, corredores alineados con los solsticios y una escala comparable a las grandes pirámides de Egipto.\n\n¿Estamos ante un simple capricho de la naturaleza... o frente al vestigio olvidado de una historia que aún no nos hemos atrevido a contar?",
+      doc_en: "Deep beneath the surface of the Atlantic Ocean, over four thousand meters down, lies a structure that challenges everything we thought we knew about ancient civilizations.\n\nFor decades, researchers assumed ocean currents had carved these geometric shapes purely by chance. Yet high-resolution sonar scans from the latest expedition reveal precise ninety-degree angles, corridors aligned with the solstices, and a scale rivaling the Great Pyramids.\n\nAre we looking at a mere coincidence of nature... or the forgotten footprint of a chapter in human history waiting to be rewritten?",
+      corp_es: "Bienvenido al módulo de seguridad operativa y liderazgo colaborativo. En los próximos minutos, exploraremos cómo una comunicación clara reduce los errores en planta y fortalece la confianza dentro de cada equipo de trabajo.\n\nRecuerda que cada decisión cuenta. Comencemos revisando los tres pilares fundamentales de nuestro protocolo diario."
+    };
+
+    function switchTab(tab) {
+      document.getElementById('tabBtnProposal').classList.toggle('active', tab === 'proposal');
+      document.getElementById('tabBtnHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('tabBtnStudio').classList.toggle('active', tab === 'studio');
+
+      document.getElementById('tab-proposal').classList.toggle('hidden', tab !== 'proposal');
+      document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+      document.getElementById('tab-studio').classList.toggle('hidden', tab !== 'studio');
+
+      if (tab === 'history') renderHistory();
+      if (tab === 'studio') checkSecureContext();
+    }
+
+    function checkSecureContext() {
+      const warn = document.getElementById('secureContextWarning');
+      if (!window.isSecureContext && location.protocol === 'file:') {
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    function saveState() {
+      const state = {
+        lang: document.getElementById('lang').value,
+        talentName: document.getElementById('talentName').value,
+        clientName: document.getElementById('clientName').value,
+        projectName: document.getElementById('projectName').value,
+        projectType: document.getElementById('projectType').value,
+        tier: document.getElementById('tier').value,
+        wordCount: document.getElementById('wordCount').value,
+        deliveryTime: document.getElementById('deliveryTime').value,
+        customPrice: document.getElementById('customPrice').value,
+        revisionFee: document.getElementById('revisionFee').value,
+        isRecurring: document.getElementById('isRecurring').checked,
+        discountPct: document.getElementById('discountPct').value,
+        minMonths: document.getElementById('minMonths').value,
+        sampleSelect: document.getElementById('sampleSelect').value,
+        customScript: document.getElementById('scriptBox').value
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('status-badge').textContent = 'Guardado automáticamente';
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (s.lang) document.getElementById('lang').value = s.lang;
+        if (s.talentName !== undefined) document.getElementById('talentName').value = s.talentName;
+        if (s.clientName !== undefined) document.getElementById('clientName').value = s.clientName;
+        if (s.projectName !== undefined) document.getElementById('projectName').value = s.projectName;
+        if (s.projectType) document.getElementById('projectType').value = s.projectType;
+        if (s.tier) document.getElementById('tier').value = s.tier;
+        if (s.wordCount) document.getElementById('wordCount').value = s.wordCount;
+        if (s.deliveryTime) document.getElementById('deliveryTime').value = s.deliveryTime;
+        if (s.customPrice) document.getElementById('customPrice').value = s.customPrice;
+        if (s.revisionFee) document.getElementById('revisionFee').value = s.revisionFee;
+        if (typeof s.isRecurring === 'boolean') document.getElementById('isRecurring').checked = s.isRecurring;
+        if (s.discountPct) document.getElementById('discountPct').value = s.discountPct;
+        if (s.minMonths) document.getElementById('minMonths').value = s.minMonths;
+        if (s.sampleSelect) document.getElementById('sampleSelect').value = s.sampleSelect;
+        if (s.customScript) document.getElementById('scriptBox').value = s.customScript;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resetSavedData() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('lang').value = 'es';
+      document.getElementById('talentName').value = 'Tu Nombre';
+      document.getElementById('clientName').value = '';
+      document.getElementById('projectName').value = '';
+      document.getElementById('projectType').value = 'youtube';
+      document.getElementById('tier').value = 'aggressive';
+      document.getElementById('wordCount').value = '2400';
+      document.getElementById('deliveryTime').value = '48 y 72';
+      document.getElementById('isRecurring').checked = true;
+      document.getElementById('discountPct').value = '15';
+      document.getElementById('minMonths').value = '3';
+      recalculateRates();
+    }
+
+    function onInputChange(syncSampleLang) {
+      if (syncSampleLang) {
+        const lang = document.getElementById('lang').value;
+        const sel = document.getElementById('sampleSelect');
+        if (sel.value !== 'custom') {
+          sel.value = lang === 'en' ? 'doc_en' : 'doc_es';
+          loadSampleScript();
+        }
+      }
+      generateProposal();
+      saveState();
+    }
+
+    function recalculateRates() {
+      const type = document.getElementById('projectType').value;
+      const tier = document.getElementById('tier').value;
+      const words = parseInt(document.getElementById('wordCount').value, 10) || 0;
+      const info = rateMatrix[type][tier];
+
+      const rawPrice = Math.max(35, Math.round((words / 1000) * info.per1k));
+      const minRange = Math.round(rawPrice * 0.9);
+      const maxRange = Math.round(rawPrice * 1.15);
+
+      document.getElementById('customPrice').value = rawPrice;
+      document.getElementById('revisionFee').value = info.rev;
+      document.getElementById('estMinutes').textContent = (words / 150).toFixed(1) + ' min';
+      document.getElementById('suggestedRange').textContent = '$' + minRange + ' - $' + maxRange;
+      document.getElementById('dynamicTip').innerHTML = '<strong>Consejo:</strong> ' + info.tip;
+
+      generateProposal();
+      saveState();
+    }
+
+    function generateProposal() {
+      const lang = document.getElementById('lang').value;
+      const talent = document.getElementById('talentName').value.trim() || '[Tu Nombre]';
+      const client = document.getElementById('clientName').value.trim() || (lang === 'es' ? 'equipo' : 'team');
+      const project = document.getElementById('projectName').value.trim() || (lang === 'es' ? 'su proyecto' : 'your project');
+      const words = parseInt(document.getElementById('wordCount').value, 10) || 0;
+      const price = parseFloat(document.getElementById('customPrice').value) || 0;
+      const revFee = parseFloat(document.getElementById('revisionFee').value) || 0;
+      const delivery = document.getElementById('deliveryTime').value.trim() || '48 y 72';
+      const isRec = document.getElementById('isRecurring').checked;
+      const discPct = parseFloat(document.getElementById('discountPct').value) || 15;
+      const months = document.getElementById('minMonths').value || 3;
+      const type = document.getElementById('projectType').value;
+
+      document.getElementById('estMinutes').textContent = (words / 150).toFixed(1) + ' min';
+      document.getElementById('discountGroup').style.opacity = isRec ? '1' : '0.4';
+      document.getElementById('monthsGroup').style.opacity = isRec ? '1' : '0.4';
+
+      const recPrice = Math.round(price * (1 - discPct / 100));
+      document.getElementById('recurringPrice').textContent = isRec ? '$' + recPrice + ' USD' : 'No aplica';
+
+      let usageEs = 'uso orgánico y monetización estándar en YouTube/web. No incluye derechos para pauta publicitaria pagada (Paid Ads), radio o televisión';
+      let usageEn = 'organic use and standard YouTube/web monetization. It does not include broadcast or paid advertising rights (Paid Ads, TV, or Radio)';
+
+      if (type === 'elearning') {
+        usageEs = 'uso educativo interno y plataformas de cursos online. No incluye difusión comercial en medios pagados';
+        usageEn = 'internal educational use and online learning platforms. Commercial paid media rights are not included';
+      } else if (type === 'corporate') {
+        usageEs = 'uso institucional interno, presentaciones y web corporativa orgánica. No incluye pauta pagada';
+        usageEn = 'internal corporate use, presentations, and organic company website. Paid advertising is excluded';
+      } else if (type === 'commercial') {
+        usageEs = 'licencia de uso comercial digital (Paid Ads) por un periodo inicial de 3 meses en territorio local/regional';
+        usageEn = 'digital commercial usage license (Paid Ads) for an initial 3-month term';
+      }
+
+      let text = '';
+      if (lang === 'es') {
+        const recLine = isRec
+          ? '\n• Tarifa preferencial por continuidad: Al tratarse de un proyecto recurrente, ofrezco un descuento del ' + discPct + '% (quedando en $' + recPrice + ' USD por entrega) a partir del segundo episodio si acordamos una colaboración continua de al menos ' + months + ' meses.'
+          : '';
+
+        text = 'Hola ' + client + ',\n\n' +
+          'Me encantaría ser la voz de ' + project + '. He leído la descripción de su proyecto de ' + words.toLocaleString() + ' palabras y adjunto una muestra de audio con el tono narrativo y ritmo que buscan para esta producción.\n\n' +
+          'COTIZACIÓN Y OFERTA:\n' +
+          '• Tarifa por este proyecto: $' + price + ' USD.' + recLine + '\n\n' +
+          '¿QUÉ INCLUYE ESTA PROPUESTA?\n' +
+          '• Audio profesional listo para editar: Grabación en estudio tratado acústicamente, entregada en formato WAV (48kHz / 24-bit) y MP3 de alta calidad, completamente limpia de ruidos de fondo, clics y respiraciones excesivas.\n' +
+          '• Tiempo de entrega: Entre ' + delivery + ' horas a partir de la confirmación y envío del guion final.\n' +
+          '• Revisiones: Incluye 1 ronda de revisión menor de estilo (ajustes de tono, ritmo o pronunciación) sin costo adicional. (Nota: Si se realizan cambios o reescrituras en el guion una vez grabada la locución, se aplicará un cargo adicional de $' + revFee + ' USD por cada bloque de 200 palabras modificadas).\n' +
+          '• Licencia y derechos de uso: Esta tarifa cubre el ' + usageEs + ' (si requieren licencia adicional, podemos cotizarla aparte).\n\n' +
+          'Quedo a su entera disposición si desean escuchar una muestra personalizada con un fragmento de su guion antes de tomar una decisión.\n\n' +
+          'Un saludo cordial,\n' +
+          talent + '\n' +
+          'Locutor / Voice Over Artist';
+      } else {
+        const recLine = isRec
+          ? '\n• Ongoing Collaboration Discount: Since this is a recurring project, I offer a ' + discPct + '% discount ($' + recPrice + ' USD per episode) starting from the second episode with a minimum commitment of ' + months + ' months.'
+          : '';
+
+        text = 'Hi ' + client + ',\n\n' +
+          'I would love to be the voice for ' + project + '. I have carefully reviewed your ' + words.toLocaleString() + '-word script details and attached a custom audition sample matching the narrative tone and pacing you are looking for.\n\n' +
+          'QUOTE & SPECIAL OFFER:\n' +
+          '• Rate for this project: $' + price + ' USD.' + recLine + '\n\n' +
+          'WHAT IS INCLUDED IN THIS QUOTE?\n' +
+          '• Broadcast-Ready Audio: Recorded in an acoustically treated studio, delivered in high-quality WAV (48kHz / 24-bit) and MP3 formats, fully edited and cleaned of background noise, mouth clicks, and harsh breaths.\n' +
+          '• Turnaround Time: Delivered within ' + delivery + ' hours upon confirmation and receipt of the final script.\n' +
+          '• Revisions: Includes 1 round of minor style revisions (tone, pacing, or pronunciation adjustments) at no extra cost. (Note: Script rewrites or text changes made after the voiceover has been recorded will incur an additional fee of $' + revFee + ' USD per 200 modified words).\n' +
+          '• Usage Rights: This rate covers ' + usageEn + ' (additional usage licenses can be quoted separately if needed).\n\n' +
+          'Please let me know if you would like a custom sample read from your actual script before making your final decision.\n\n' +
+          'Best regards,\n' +
+          talent + '\n' +
+          'Voice Over Artist';
+      }
+
+      document.getElementById('proposalOutput').value = text;
+    }
+
+    function copyProposal() {
+      const textarea = document.getElementById('proposalOutput');
+      textarea.select();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textarea.value);
+      } else {
+        document.execCommand('copy');
+      }
+      const badge = document.getElementById('status-badge');
+      badge.textContent = 'Propuesta copiada al portapapeles';
+      setTimeout(() => badge.textContent = 'Guardado automáticamente', 2500);
+    }
+
+    // --- GESTIÓN DEL HISTORIAL DE PROPUESTAS ---
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistoryList(list) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      document.getElementById('histCount').textContent = list.length;
+    }
+
+    function saveToHistory() {
+      const list = getHistory();
+      const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('es-PA', { day: '2-digit', month: 'short', year: 'numeric' }),
+        client: document.getElementById('clientName').value.trim() || 'Cliente sin nombre',
+        project: document.getElementById('projectName').value.trim() || 'Proyecto Voice123',
+        type: document.getElementById('projectType').options[document.getElementById('projectType').selectedIndex].text.split('/')[0].trim(),
+        words: parseInt(document.getElementById('wordCount').value, 10) || 0,
+        price: parseFloat(document.getElementById('customPrice').value) || 0,
+        status: 'sent',
+        text: document.getElementById('proposalOutput').value
+      };
+      list.unshift(entry);
+      saveHistoryList(list);
+      const badge = document.getElementById('status-badge');
+      badge.textContent = 'Guardada en el historial';
+      setTimeout(() => badge.textContent = 'Guardado automáticamente', 2500);
+    }
+
+    function updateHistoryStatus(id, newStatus) {
+      const list = getHistory();
+      const item = list.find(i => i.id === id);
+      if (item) {
+        item.status = newStatus;
+        saveHistoryList(list);
+        renderHistory();
+      }
+    }
+
+    function deleteHistoryItem(id) {
+      const list = getHistory().filter(i => i.id !== id);
+      saveHistoryList(list);
+      renderHistory();
+    }
+
+    function copyHistoryText(id) {
+      const item = getHistory().find(i => i.id === id);
+      if (!item) return;
+      const temp = document.createElement('textarea');
+      temp.value = item.text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      alert('Propuesta copiada al portapapeles.');
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      document.getElementById('histCount').textContent = list.length;
+      const tbody = document.getElementById('historyTableBody');
+
+      let wonCount = 0;
+      let earnedTotal = 0;
+      list.forEach(item => {
+        if (item.status === 'won') {
+          wonCount++;
+          earnedTotal += item.price;
+        }
+      });
+
+      document.getElementById('statTotalSent').textContent = list.length;
+      document.getElementById('statTotalWon').textContent = wonCount;
+      document.getElementById('statTotalEarned').textContent = '$' + earnedTotal.toLocaleString();
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Aún no has guardado propuestas en el historial.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        const statusMap = {
+          sent: '<span class="status-pill st-sent">Enviada</span>',
+          won: '<span class="status-pill st-won">Ganada</span>',
+          lost: '<span class="status-pill st-lost">No seleccionada</span>'
+        };
+        return '<tr>' +
+          '<td>' + item.date + '</td>' +
+          '<td><strong>' + item.project + '</strong><br><small style="color:var(--muted)">' + item.client + '</small></td>' +
+          '<td>' + item.type + '<br><small style="color:var(--muted)">' + item.words.toLocaleString() + ' palabras</small></td>' +
+          '<td><strong>$' + item.price + ' USD</strong></td>' +
+          '<td>' + (statusMap[item.status] || statusMap.sent) + '</td>' +
+          '<td>' +
+            '<div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+              '<button class="btn btn-secondary btn-sm" onclick="copyHistoryText(' + item.id + ')">Copiar</button>' +
+              '<button class="btn btn-success btn-sm" onclick="updateHistoryStatus(' + item.id + ', \'won\')">Ganada</button>' +
+              '<button class="btn btn-danger btn-sm" onclick="deleteHistoryItem(' + item.id + ')">Borrar</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // --- ESTUDIO DE GRABACIÓN COMPATIBLE CON MÓVILES Y ESCRITORIO ---
+    let audioCtx, mediaStream, recorder, audioChunks = [];
+    let recordedBuffer = null;
+    let analyser, meterAnim, timerInterval, scrollInterval;
+    let startTime = 0;
+
+    function loadSampleScript() {
+      const key = document.getElementById('sampleSelect').value;
+      const box = document.getElementById('scriptBox');
+      if (key === 'custom') {
+        box.value = '';
+        box.placeholder = 'Pega aquí el fragmento de guion enviado por el cliente...';
+      } else {
+        box.value = sampleScripts[key];
+      }
+      updateScriptStats();
+      saveState();
+    }
+
+    function updateScriptStats() {
+      const text = document.getElementById('scriptBox').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const secs = Math.round((words / 150) * 60);
+      document.getElementById('scriptWords').textContent = words;
+      document.getElementById('scriptDuration').textContent = secs > 60
+        ? (secs / 60).toFixed(1) + ' min'
+        : secs + ' seg';
+      saveState();
+    }
+
+    function resetScriptScroll() {
+      document.getElementById('scriptBox').scrollTop = 0;
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Este navegador o contexto (archivo local file:// en Android) bloquea el acceso al micrófono. Ábrelo desde un enlace HTTPS o en computadora.');
+        return;
+      }
+
+      try {
+        // Fallback universal de constraints para máxima compatibilidad en Android/iOS y PC
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+        } catch (constraintErr) {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        // Detección dinámica de MIME soportado (WebM en Android/Chrome, MP4/AAC en Safari/iOS)
+        let options = {};
+        if (typeof MediaRecorder !== 'undefined') {
+          if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+            options = { mimeType: 'audio/webm;codecs=opus' };
+          } else if (MediaRecorder.isTypeSupported('audio/webm')) {
+            options = { mimeType: 'audio/webm' };
+          } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+            options = { mimeType: 'audio/mp4' };
+          }
+        }
+
+        recorder = new MediaRecorder(mediaStream, options);
+        audioChunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        recorder.onstop = processRecordedAudio;
+        recorder.start(250);
+
+        document.getElementById('btnRecord').disabled = true;
+        document.getElementById('btnStop').disabled = false;
+        document.getElementById('status-badge').textContent = 'Grabando audición...';
+
+        startTime = Date.now();
+        timerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - startTime) / 1000);
+          const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+          const s = String(elapsed % 60).padStart(2, '0');
+          document.getElementById('recTimer').textContent = m + ':' + s;
+        }, 500);
+
+        const speed = parseInt(document.getElementById('scrollSpeed').value, 10);
+        if (speed > 0) {
+          const box = document.getElementById('scriptBox');
+          scrollInterval = setInterval(() => { box.scrollTop += speed; }, 60);
+        }
+
+        updateMeter();
+      } catch (err) {
+        let msg = 'No se pudo iniciar el micrófono (' + err.name + '). ';
+        if (location.protocol === 'file:') {
+          msg += 'En teléfonos Android/iOS, Chrome bloquea el micrófono si abres el HTML directamente desde Descargas (file://). Súbelo a un sitio HTTPS gratuito (como Netlify Drop o GitHub Pages) para usar el micrófono en el móvil.';
+        } else {
+          msg += 'Verifica que ninguna otra app esté usando el micrófono.';
+        }
+        alert(msg);
+      }
+    }
+
+    function updateMeter() {
+      if (!analyser) return;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(data);
+      const avg = data.reduce((a, b) => a + b, 0) / data.length;
+      const pct = Math.min(100, Math.round((avg / 128) * 100));
+      document.getElementById('levelMeter').style.width = pct + '%';
+      meterAnim = requestAnimationFrame(updateMeter);
+    }
+
+    function stopRecording() {
+      if (recorder && recorder.state !== 'inactive') {
+        recorder.stop();
+        mediaStream.getTracks().forEach(t => t.stop());
+      }
+      clearInterval(timerInterval);
+      clearInterval(scrollInterval);
+      cancelAnimationFrame(meterAnim);
+      document.getElementById('levelMeter').style.width = '0%';
+      document.getElementById('btnRecord').disabled = false;
+      document.getElementById('btnStop').disabled = true;
+      document.getElementById('status-badge').textContent = 'Procesando audio...';
+    }
+
+    async function processRecordedAudio() {
+      const mimeType = (recorder && recorder.mimeType) ? recorder.mimeType : 'audio/webm';
+      const blob = new Blob(audioChunks, { type: mimeType });
+      const arrayBuffer = await blob.arrayBuffer();
+      recordedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+      const dur = recordedBuffer.duration;
+      const trimStart = document.getElementById('trimStart');
+      const trimEnd = document.getElementById('trimEnd');
+
+      trimStart.min = 0; trimStart.max = dur.toFixed(2); trimStart.value = 0; trimStart.disabled = false;
+      trimEnd.min = 0; trimEnd.max = dur.toFixed(2); trimEnd.value = dur.toFixed(2); trimEnd.disabled = false;
+
+      document.getElementById('btnPlayTrim').disabled = false;
+      document.getElementById('btnDownloadWav').disabled = false;
+      document.getElementById('btnDownloadMp3').disabled = false;
+      document.getElementById('status-badge').textContent = 'Audio listo para editar';
+
+      updateTrim();
+    }
+
+    function updateTrim() {
+      if (!recordedBuffer) return;
+      let start = parseFloat(document.getElementById('trimStart').value);
+      let end = parseFloat(document.getElementById('trimEnd').value);
+      if (start >= end) {
+        start = Math.max(0, end - 0.2);
+        document.getElementById('trimStart').value = start;
+      }
+      document.getElementById('trimStartVal').textContent = start.toFixed(2) + 's';
+      document.getElementById('trimEndVal').textContent = end.toFixed(2) + 's';
+      drawWaveform(start, end);
+    }
+
+    function drawWaveform(trimStartSec, trimEndSec) {
+      const canvas = document.getElementById('waveform');
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      const data = recordedBuffer.getChannelData(0);
+      const step = Math.ceil(data.length / width);
+      const amp = height / 2;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const dur = recordedBuffer.duration;
+      const startX = (trimStartSec / dur) * width;
+      const endX = (trimEndSec / dur) * width;
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.fillRect(startX, 0, endX - startX, height);
+
+      for (let i = 0; i < width; i++) {
+        let min = 1.0, max = -1.0;
+        for (let j = 0; j < step; j++) {
+          const datum = data[(i * step) + j];
+          if (datum < min) min = datum;
+          if (datum > max) max = datum;
+        }
+        ctx.fillStyle = (i >= startX && i <= endX) ? '#38bdf8' : '#475569';
+        ctx.fillRect(i, (1 + min) * amp, 1, Math.max(1, (max - min) * amp));
+      }
+    }
+
+    // Procesamiento DSP: Recorte + High-Pass 85Hz + Noise Gate + Compresor Vocal 3:1 + Normalización
+    function getProcessedBuffer() {
+      const startSec = parseFloat(document.getElementById('trimStart').value);
+      const endSec = parseFloat(document.getElementById('trimEnd').value);
+      const applyClean = document.getElementById('cleanFilterCheck').checked;
+      const applyComp = document.getElementById('compressorCheck').checked;
+      const normalize = document.getElementById('normalizeCheck').checked;
+
+      const sampleRate = recordedBuffer.sampleRate;
+      const startOffset = Math.floor(startSec * sampleRate);
+      const endOffset = Math.floor(endSec * sampleRate);
+      const frameCount = Math.max(1, endOffset - startOffset);
+
+      const newBuffer = audioCtx.createBuffer(1, frameCount, sampleRate);
+      const srcData = recordedBuffer.getChannelData(0);
+      const dstData = newBuffer.getChannelData(0);
+
+      for (let i = 0; i < frameCount; i++) {
+        dstData[i] = srcData[startOffset + i] || 0;
+      }
+
+      if (applyClean) {
+        // 1. Filtro High-Pass a 85 Hz
+        const rc = 1.0 / (2.0 * Math.PI * 85.0);
+        const dt = 1.0 / sampleRate;
+        const alpha = rc / (rc + dt);
+        let prevIn = dstData[0];
+        let prevOut = dstData[0];
+        for (let i = 1; i < frameCount; i++) {
+          const currIn = dstData[i];
+          const currOut = alpha * (prevOut + currIn - prevIn);
+          dstData[i] = currOut;
+          prevIn = currIn;
+          prevOut = currOut;
+        }
+
+        // 2. Puerta de ruido suave (Noise Gate)
+        const gateThresh = 0.012;
+        let gateEnv = 0;
+        const gateAttack = 0.01;
+        const gateRelease = 0.0005;
+        for (let i = 0; i < frameCount; i++) {
+          const absVal = Math.abs(dstData[i]);
+          gateEnv += (absVal > gateEnv ? gateAttack : gateRelease) * (absVal - gateEnv);
+          const gain = gateEnv < gateThresh ? Math.max(0.15, gateEnv / gateThresh) : 1.0;
+          dstData[i] *= gain;
+        }
+      }
+
+      if (applyComp) {
+        // 3. Compresor Vocal Suave (Threshold -18 dBFS, Ratio 3:1, Attack 10ms, Release 120ms + Makeup Gain)
+        const compThresh = 0.125; // ~ -18 dBFS
+        const ratio = 3.0;
+        const attackCoeff = Math.exp(-1.0 / (0.010 * sampleRate));
+        const releaseCoeff = Math.exp(-1.0 / (0.120 * sampleRate));
+        let env = 0;
+
+        for (let i = 0; i < frameCount; i++) {
+          const absIn = Math.abs(dstData[i]);
+          if (absIn > env) {
+            env = attackCoeff * env + (1.0 - attackCoeff) * absIn;
+          } else {
+            env = releaseCoeff * env + (1.0 - releaseCoeff) * absIn;
+          }
+
+          let gain = 1.0;
+          if (env > compThresh) {
+            const over = env / compThresh;
+            const compressed = Math.pow(over, (1.0 / ratio) - 1.0);
+            gain = compressed;
+          }
+          // Makeup gain suave (+2.5 dB) para presencia vocal
+          dstData[i] *= gain * 1.33;
+        }
+      }
+
+      if (normalize) {
+        let peak = 0;
+        for (let i = 0; i < frameCount; i++) {
+          const abs = Math.abs(dstData[i]);
+          if (abs > peak) peak = abs;
+        }
+        if (peak > 0) {
+          const targetGain = 0.891 / peak; // -1.0 dBFS
+          for (let i = 0; i < frameCount; i++) {
+            dstData[i] *= targetGain;
+          }
+        }
+      }
+
+      return newBuffer;
+    }
+
+    function playTrimmedPreview() {
+      if (!recordedBuffer) return;
+      const buf = getProcessedBuffer();
+      const wavBlob = audioBufferToWav(buf);
+      const url = URL.createObjectURL(wavBlob);
+      const player = document.getElementById('audioPlayer');
+      player.src = url;
+      player.play();
+    }
+
+    async function exportAudio(format) {
+      if (!recordedBuffer) return;
+      const buf = getProcessedBuffer();
+      const proj = (document.getElementById('projectName').value.trim() || 'Audicion_Voice123').replace(/\s+/g, '_');
+
+      if (format === 'wav') {
+        const wavBlob = audioBufferToWav(buf);
+        triggerDownload(wavBlob, proj + '.wav');
+        return;
+      }
+
+      if (format === 'mp3') {
+        const badge = document.getElementById('status-badge');
+        badge.textContent = 'Codificando MP3...';
+
+        const offlineCtx = new AudioContext({ sampleRate: buf.sampleRate });
+        const source = offlineCtx.createBufferSource();
+        source.buffer = buf;
+        const dest = offlineCtx.createMediaStreamDestination();
+        source.connect(dest);
+
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/ogg;codecs=opus');
+
+        const rec = new MediaRecorder(dest.stream, { mimeType: mimeType, audioBitsPerSecond: 192000 });
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          const mp3Blob = new Blob(chunks, { type: 'audio/mpeg' });
+          triggerDownload(mp3Blob, proj + '.mp3');
+          badge.textContent = 'MP3 descargado';
+          offlineCtx.close();
+        };
+
+        rec.start();
+        source.start(0);
+        source.onended = () => {
+          setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 150);
+        };
+      }
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function audioBufferToWav(buffer) {
+      const numOfChan = 1;
+      const length = buffer.length * numOfChan * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      const sampleRate = buffer.sampleRate;
+      let offset = 0;
+
+      function writeString(s) {
+        for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+        offset += s.length;
+      }
+
+      writeString('RIFF');
+      view.setUint32(offset, length - 8, true); offset += 4;
+      writeString('WAVE');
+      writeString('fmt ');
+      view.setUint32(offset, 16, true); offset += 4;
+      view.setUint16(offset, 1, true); offset += 2;
+      view.setUint16(offset, numOfChan, true); offset += 2;
+      view.setUint32(offset, sampleRate, true); offset += 4;
+      view.setUint32(offset, sampleRate * 2 * numOfChan, true); offset += 4;
+      view.setUint16(offset, numOfChan * 2, true); offset += 2;
+      view.setUint16(offset, 16, true); offset += 2;
+      writeString('data');
+      view.setUint32(offset, length - offset - 4, true); offset += 4;
+
+      const channel = buffer.getChannelData(0);
+      for (let i = 0; i < channel.length; i++) {
+        const s = Math.max(-1, Math.min(1, channel[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
+    // Inicialización
+    document.getElementById('histCount').textContent = getHistory().length;
+    const hasSaved = loadState();
+    if (!hasSaved) {
+      recalculateRates();
+      loadSampleScript();
+    } else {
+      generateProposal();
+      if (!document.getElementById('scriptBox').value) {
+        loadSampleScript();
+      } else {
+        updateScriptStats();
+      }
+    }
+  </script>
+</body>
+</html>
